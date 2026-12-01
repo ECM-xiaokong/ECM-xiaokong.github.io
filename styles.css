@@ -1639,13 +1639,20 @@ body.is-access-granted .auth-logout {
     margin-top: 6px;
 }
 
-/* 右下角可收起小工具面板：日历 + 音乐 */
-.floating-widget {
+/* 右下角可收起小工具面板：日历与音乐相互独立 */
+.widget-stack {
     position: fixed;
     right: 20px;
     bottom: 20px;
-    width: min(380px, calc(100vw - 40px));
     z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.floating-widget {
+    width: min(380px, calc(100vw - 40px));
     border-radius: 18px;
     background: rgba(255, 255, 255, 0.62);
     backdrop-filter: blur(18px) saturate(140%);
@@ -1790,10 +1797,40 @@ body.is-access-granted .auth-logout {
     box-shadow: 3px 4px 10px rgba(74, 158, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.42);
 }
 
+/* 右上角按钮：箭头指向样式 */
+.arrow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.btn-arrow {
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 7px solid currentColor;
+    opacity: 0.75;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.arrow-btn:hover .btn-arrow {
+    transform: translateX(3px);
+    opacity: 1;
+}
+
+.settings-btn.arrow-btn .btn-label {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
 @media (max-width: 640px) {
-    .floating-widget {
+    .widget-stack {
         right: 10px;
         bottom: 10px;
+    }
+
+    .floating-widget {
         width: calc(100vw - 20px);
     }
 

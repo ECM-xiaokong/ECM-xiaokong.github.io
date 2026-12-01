@@ -15,7 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.toggle('link-edit-mode', linkEditMode);
         const editModeButton = document.getElementById('editModeBtn');
         if (editModeButton) {
-            editModeButton.textContent = linkEditMode ? '✅ 完成编辑' : '✏️ 编辑模式';
+            const label = editModeButton.querySelector('.btn-label');
+            if (label) label.textContent = linkEditMode ? '✅ 完成编辑' : '✏️ 编辑模式';
             editModeButton.title = linkEditMode ? '退出编辑模式' : '开启编辑模式';
             editModeButton.setAttribute('aria-pressed', String(linkEditMode));
         }
@@ -104,7 +105,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const isAdmin = valid && localStorage.getItem(ACCESS_ROLE_KEY) === 'admin';
         document.body.classList.toggle('is-admin', isAdmin);
         const accessButton = document.getElementById('accessButton');
-        if (accessButton) accessButton.textContent = isAdmin ? '🔑 管理员' : valid ? '🔑 已授权' : '🔑 暗号';
+        if (accessButton) {
+            const label = accessButton.querySelector('.btn-label');
+            if (label) label.textContent = isAdmin ? '🔑 管理员' : valid ? '🔑 已授权' : '🔑 暗号';
+        }
         setLinkEditMode(false);
         if (valid) document.dispatchEvent(new Event('accessGranted'));
     }
@@ -209,33 +213,38 @@ document.addEventListener('DOMContentLoaded', () => {
         container.appendChild(script);
     }
 
-    // 右下角小工具面板：日历 + 音乐，可整体收起
-    function setWidgetOpen(open) {
-        const widget = document.getElementById('floatingWidget');
-        const body = document.getElementById('widgetBody');
-        const toggle = document.getElementById('widgetToggle');
-        if (!widget || !body || !toggle) return;
-        widget.classList.toggle('is-collapsed', !open);
+    // 右下角小工具：日历与音乐各自独立，分别可收起
+    function setPanelOpen(panelId, bodyId, toggleId, storageKey, open) {
+        const panel = document.getElementById(panelId);
+        const body = document.getElementById(bodyId);
+        const toggle = document.getElementById(toggleId);
+        if (!panel || !body || !toggle) return;
+        panel.classList.toggle('is-collapsed', !open);
         body.hidden = !open;
         toggle.setAttribute('aria-expanded', String(open));
-        localStorage.setItem('meow_widget_open', open ? '1' : '0');
+        localStorage.setItem(storageKey, open ? '1' : '0');
     }
 
-    window.setWidgetOpen = setWidgetOpen;
-    window.toggleWidget = () => {
-        const widget = document.getElementById('floatingWidget');
-        setWidgetOpen(widget ? widget.classList.contains('is-collapsed') : true);
-    };
-    window.openWidget = () => setWidgetOpen(true);
+    window.setCalendarOpen = (open) => setPanelOpen('calendarPanel', 'calendarBody', 'calendarToggle', 'meow_calendar_open', open);
+    window.setMusicOpen = (open) => setPanelOpen('musicPanel', 'musicBody', 'musicToggle', 'meow_music_open', open);
+    window.openCalendarPanel = () => window.setCalendarOpen(true);
 
-    document.getElementById('widgetToggle')?.addEventListener('click', window.toggleWidget);
-    setWidgetOpen(localStorage.getItem('meow_widget_open') !== '0');
+    document.getElementById('calendarToggle')?.addEventListener('click', () => {
+        const panel = document.getElementById('calendarPanel');
+        window.setCalendarOpen(panel ? panel.classList.contains('is-collapsed') : true);
+    });
+    document.getElementById('musicToggle')?.addEventListener('click', () => {
+        const panel = document.getElementById('musicPanel');
+        window.setMusicOpen(panel ? panel.classList.contains('is-collapsed') : true);
+    });
+    window.setCalendarOpen(localStorage.getItem('meow_calendar_open') !== '0');
+    window.setMusicOpen(localStorage.getItem('meow_music_open') !== '0');
 
     // 标签页切换：同步内容面板、导航按钮和无障碍状态
     function switchTab(tabName, event) {
         if (event) event.preventDefault();
         if (tabName === 'other') {
-            window.openWidget();
+            window.openCalendarPanel();
             return;
         }
 

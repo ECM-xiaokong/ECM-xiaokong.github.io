@@ -19,7 +19,7 @@
     <link rel="apple-touch-icon" href="Resources/TX.png">
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://hmkgeaybusuaecrseybm.supabase.co">
-    <link rel="stylesheet" href="styles.css?v=20261201-7">
+    <link rel="stylesheet" href="styles.css?v=20261201-8">
 </head>
 <body>
 
@@ -120,9 +120,9 @@
 
     <!-- 顶部操作区：登录注册和效果设置 -->
     <div class="top-actions">
-        <button class="auth-btn" id="accessButton" type="button" title="输入访问暗号">🔑 暗号</button>
-        <button class="edit-mode-btn admin-only" id="editModeBtn" type="button" title="开启编辑模式" aria-pressed="false">✏️ 编辑模式</button>
-        <button class="settings-btn" id="settingsBtn" onclick="toggleSettings()" title="效果设置" aria-label="效果设置" aria-controls="settingsPanel" aria-expanded="false">⚙️</button>
+        <button class="auth-btn arrow-btn" id="accessButton" type="button" title="输入访问暗号"><span class="btn-label">🔑 暗号</span><span class="btn-arrow" aria-hidden="true"></span></button>
+        <button class="edit-mode-btn admin-only arrow-btn" id="editModeBtn" type="button" title="开启编辑模式" aria-pressed="false"><span class="btn-label">✏️ 编辑模式</span><span class="btn-arrow" aria-hidden="true"></span></button>
+        <button class="settings-btn arrow-btn" id="settingsBtn" onclick="toggleSettings()" title="效果设置" aria-label="效果设置" aria-controls="settingsPanel" aria-expanded="false"><span class="btn-label">⚙️</span><span class="btn-arrow" aria-hidden="true"></span></button>
     </div>
 
     <!-- 访问暗号弹窗：暗号交给 Supabase 校验，授权状态本地保留 30 天 -->
@@ -311,14 +311,14 @@
 
     </main>
 
-    <!-- 右下角小工具：日历 + 音乐播放器，整体可收起 -->
-    <aside class="floating-widget" id="floatingWidget" aria-label="日历与音乐小工具">
-        <button type="button" class="widget-toggle" id="widgetToggle" aria-expanded="true" aria-controls="widgetBody">
-            <span>小工具</span>
-            <span class="widget-toggle-arrow" aria-hidden="true"></span>
-        </button>
-        <div class="widget-body" id="widgetBody">
-            <section class="widget-calendar" aria-label="留言日历">
+    <!-- 右下角小工具：日历与音乐分为两个独立可收起面板 -->
+    <div class="widget-stack">
+        <aside class="floating-widget" id="calendarPanel" aria-label="留言日历面板">
+            <button type="button" class="widget-toggle" id="calendarToggle" aria-expanded="true" aria-controls="calendarBody">
+                <span>日历</span>
+                <span class="widget-toggle-arrow" aria-hidden="true"></span>
+            </button>
+            <div class="widget-body" id="calendarBody">
                 <div class="calendar-widget" id="calendarWidget">
                     <div class="calendar-header">
                         <button type="button" id="calendarPrev" aria-label="上个月">上个月</button>
@@ -331,39 +331,47 @@
                     <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="留言日历"></div>
                     <p class="calendar-tip">有留言的日期会高亮显示，点击日期去留言板查看喵~</p>
                 </div>
-            </section>
+            </div>
+        </aside>
 
-            <div class="music-player" id="musicPlayer" aria-label="音乐播放器">
-                <div class="music-bar">
-                    <div class="music-meta">
-                        <div class="music-cover" id="musicCover" aria-hidden="true"></div>
-                        <div>
-                            <div class="music-title" id="musicTitle">还没有音乐喵~</div>
-                            <div class="music-artist" id="musicArtist">把 mp3 放进 Resources/music 即可播放</div>
+        <aside class="floating-widget" id="musicPanel" aria-label="音乐播放器面板">
+            <button type="button" class="widget-toggle" id="musicToggle" aria-expanded="true" aria-controls="musicBody">
+                <span>音乐</span>
+                <span class="widget-toggle-arrow" aria-hidden="true"></span>
+            </button>
+            <div class="widget-body" id="musicBody">
+                <div class="music-player" id="musicPlayer" aria-label="音乐播放器">
+                    <div class="music-bar">
+                        <div class="music-meta">
+                            <div class="music-cover" id="musicCover" aria-hidden="true"></div>
+                            <div>
+                                <div class="music-title" id="musicTitle">还没有音乐喵~</div>
+                                <div class="music-artist" id="musicArtist">把 mp3 放进 Resources/music 即可播放</div>
+                            </div>
+                        </div>
+                        <div class="music-actions">
+                            <button type="button" id="musicPrev" aria-label="上一首">上一首</button>
+                            <button type="button" id="musicPlay" class="music-play" aria-label="播放">播放</button>
+                            <button type="button" id="musicNext" aria-label="下一首">下一首</button>
+                            <button type="button" id="musicListBtn" aria-label="展开播放列表" aria-expanded="false">列表</button>
                         </div>
                     </div>
-                    <div class="music-actions">
-                        <button type="button" id="musicPrev" aria-label="上一首">上一首</button>
-                        <button type="button" id="musicPlay" class="music-play" aria-label="播放">播放</button>
-                        <button type="button" id="musicNext" aria-label="下一首">下一首</button>
-                        <button type="button" id="musicListBtn" aria-label="展开播放列表" aria-expanded="false">列表</button>
+                    <div class="music-progress-row">
+                        <span id="musicCurrent">0:00</span>
+                        <input type="range" id="musicProgress" min="0" max="100" value="0" step="1" aria-label="播放进度">
+                        <span id="musicDuration">0:00</span>
+                        <input type="range" id="musicVolume" min="0" max="1" step="0.05" value="0.7" aria-label="音量">
                     </div>
+                    <ol class="music-playlist" id="musicPlaylist" hidden></ol>
+                    <div class="music-status" id="musicStatus" role="status"></div>
                 </div>
-                <div class="music-progress-row">
-                    <span id="musicCurrent">0:00</span>
-                    <input type="range" id="musicProgress" min="0" max="100" value="0" step="1" aria-label="播放进度">
-                    <span id="musicDuration">0:00</span>
-                    <input type="range" id="musicVolume" min="0" max="1" step="0.05" value="0.7" aria-label="音量">
-                </div>
-                <ol class="music-playlist" id="musicPlaylist" hidden></ol>
-                <div class="music-status" id="musicStatus" role="status"></div>
             </div>
-        </div>
-    </aside>
+        </aside>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=20261201-7"></script>
+    <script src="script.js?v=20261201-8"></script>
 
 </body>
 </html>
