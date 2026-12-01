@@ -1,6 +1,9 @@
 # 该脚本包含明文访问暗号，执行后请从本地删除，切勿提交
 supabase-access-codes.sql
 
+# 不想公开的项目说明文件
+README.md
+
 # 本地 IDE、工作记忆与运行环境
 *.code-workspace
 .workbuddy/
