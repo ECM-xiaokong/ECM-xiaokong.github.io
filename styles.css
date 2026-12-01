@@ -1700,10 +1700,23 @@ body.is-access-granted .auth-logout {
 
 .widget-body {
     padding: 12px 14px 14px;
+    max-height: 900px;
+    opacity: 1;
+    overflow: hidden;
+    transform: translateY(0);
+    transition: max-height 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.28s ease,
+                padding 0.38s ease,
+                transform 0.38s ease;
 }
 
 .floating-widget.is-collapsed .widget-body {
-    display: none;
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
 }
 
 .widget-calendar {
@@ -1837,4 +1850,50 @@ body.is-access-granted .auth-logout {
     .floating-widget.is-collapsed {
         width: auto;
     }
+}
+
+/* 更明显的悬浮/按压立体反馈 */
+.btn:hover,
+.tab-btn:hover,
+.auth-btn:hover,
+.settings-btn:hover,
+.edit-mode-btn:hover,
+.side-nav-links a:hover,
+.side-nav-links button:hover,
+.calendar-header button:hover,
+.music-actions button:hover,
+.theme-reset:hover,
+.side-social a:hover,
+.side-social button:hover,
+.widget-toggle:hover,
+.auth-close:hover,
+.settings-close:hover,
+.confirm-actions button:hover,
+.recommendation-admin-action:hover,
+.delete-link-button:hover,
+.admin-cancel-button:hover,
+.msg-expand:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 5px 8px 18px rgba(74, 158, 255, 0.26),
+                -4px -4px 10px rgba(255, 255, 255, 0.88),
+                inset 0 1px 0 rgba(255, 255, 255, 1),
+                0 0 0 1px rgba(74, 158, 255, 0.08);
+}
+
+.arrow-btn:hover {
+    transform: translateY(-2px) scale(1.04);
+}
+
+.btn:active,
+.tab-btn:active,
+.auth-btn:active,
+.settings-btn:active,
+.edit-mode-btn:active,
+.side-nav-links button:active,
+.calendar-header button:active,
+.music-actions button:active,
+.widget-toggle:active {
+    transform: translateY(0) scale(0.98);
+    box-shadow: inset 2px 2px 6px rgba(74, 158, 255, 0.22),
+                -1px -1px 4px rgba(255, 255, 255, 0.8);
 }

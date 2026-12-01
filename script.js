@@ -220,7 +220,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const toggle = document.getElementById(toggleId);
         if (!panel || !body || !toggle) return;
         panel.classList.toggle('is-collapsed', !open);
-        body.hidden = !open;
+        body.inert = !open;
+        body.setAttribute('aria-hidden', String(!open));
         toggle.setAttribute('aria-expanded', String(open));
         localStorage.setItem(storageKey, open ? '1' : '0');
     }
