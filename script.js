@@ -26,10 +26,40 @@ document.addEventListener('DOMContentLoaded', () => {
     const confirmCancel = document.getElementById('confirmCancel');
     const confirmDelete = document.getElementById('confirmDelete');
     let confirmResolver = null;
+    let confirmReturnFocus = null;
+    const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function trapModalFocus(modal, event) {
+        const focusable = [...modal.querySelectorAll(FOCUSABLE_SELECTOR)]
+            .filter((el) => el.offsetParent !== null);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    }
+
+    function bindModalKeys(modal, onEscape) {
+        modal.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                onEscape();
+            } else if (event.key === 'Tab') {
+                trapModalFocus(modal, event);
+            }
+        });
+    }
 
     function closeConfirmModal(result) {
         confirmModal.classList.remove('active');
         confirmModal.setAttribute('aria-hidden', 'true');
+        if (confirmReturnFocus?.isConnected) confirmReturnFocus.focus();
+        confirmReturnFocus = null;
         if (confirmResolver) {
             const resolve = confirmResolver;
             confirmResolver = null;
@@ -39,10 +69,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.requestDeleteConfirmation = (message) => new Promise((resolve) => {
         confirmResolver = resolve;
+        confirmReturnFocus = document.activeElement;
         confirmMessage.textContent = message || '确定要删除这条链接吗？';
         confirmModal.classList.add('active');
         confirmModal.setAttribute('aria-hidden', 'false');
+        confirmCancel.focus();
     });
+
+    bindModalKeys(confirmModal, () => closeConfirmModal(false));
 
     confirmCancel.addEventListener('click', () => closeConfirmModal(false));
     confirmDelete.addEventListener('click', () => closeConfirmModal(true));
@@ -145,7 +179,37 @@ document.addEventListener('DOMContentLoaded', () => {
         list.addEventListener('pointercancel', finish);
     }
 
-    // 标签页切换：同步内容面板和导航按钮的 active 状态
+    // 讨论区组件按需加载，避免首屏就请求 Giscus 脚本
+    function loadGiscusIfNeeded() {
+        const container = document.getElementById('giscus-container');
+        if (!container || container.dataset.giscusLoaded === 'true') return;
+        container.dataset.giscusLoaded = 'true';
+        container.innerHTML = '';
+        const script = document.createElement('script');
+        script.src = 'https://giscus.app/client.js';
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        const mapping = {
+            repo: 'data-repo',
+            repoId: 'data-repo-id',
+            category: 'data-category',
+            categoryId: 'data-category-id',
+            mapping: 'data-mapping',
+            strict: 'data-strict',
+            reactionsEnabled: 'data-reactions-enabled',
+            emitMetadata: 'data-emit-metadata',
+            inputPosition: 'data-input-position',
+            theme: 'data-theme',
+            lang: 'data-lang'
+        };
+        Object.entries(mapping).forEach(([datasetKey, attrName]) => {
+            const value = container.dataset[datasetKey];
+            if (value !== undefined) script.setAttribute(attrName, value);
+        });
+        container.appendChild(script);
+    }
+
+    // 标签页切换：同步内容面板、导航按钮和无障碍状态
     function switchTab(tabName, event) {
         if (event) event.preventDefault();
 
@@ -157,29 +221,63 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         tabContents.forEach((content) => content.classList.remove('active'));
-        tabButtons.forEach((btn) => btn.classList.remove('active'));
+        tabButtons.forEach((btn) => {
+            btn.classList.remove('active');
+            btn.setAttribute('aria-selected', 'false');
+            btn.setAttribute('tabindex', '-1');
+        });
 
         const selectedContent = document.getElementById(tabName);
-        if (selectedContent) {
-            selectedContent.classList.add('active');
-        }
-
-        if (tabName === 'message') {
-            document.dispatchEvent(new Event('messageTabVisible'));
-        }
+        if (selectedContent) selectedContent.classList.add('active');
 
         const activeButton = [...tabButtons].find((btn) => btn.dataset.tab === tabName);
-        if (activeButton) activeButton.classList.add('active');
+        if (activeButton) {
+            activeButton.classList.add('active');
+            activeButton.setAttribute('aria-selected', 'true');
+            activeButton.setAttribute('tabindex', '0');
+        }
+
+        document.querySelectorAll('.side-nav-link').forEach((link) => {
+            link.classList.toggle('active', link.dataset.tab === tabName);
+        });
+
+        if (tabName === 'message') document.dispatchEvent(new Event('messageTabVisible'));
+        if (tabName === 'discuss') loadGiscusIfNeeded();
+
         localStorage.setItem(LAST_TAB_STORAGE_KEY, tabName);
     }
 
     window.switchTab = switchTab;
 
+    document.querySelector('.tab-nav')?.addEventListener('keydown', (event) => {
+        const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+        if (!keys.includes(event.key)) return;
+        const buttons = [...tabButtons];
+        const current = buttons.indexOf(document.activeElement);
+        if (current < 0) return;
+        event.preventDefault();
+        let next = current;
+        if (event.key === 'ArrowLeft') next = (current - 1 + buttons.length) % buttons.length;
+        if (event.key === 'ArrowRight') next = (current + 1) % buttons.length;
+        if (event.key === 'Home') next = 0;
+        if (event.key === 'End') next = buttons.length - 1;
+        buttons[next].focus();
+        switchTab(buttons[next].dataset.tab);
+    });
+
     // 设置面板开关：点击齿轮或关闭按钮显示/隐藏设置面板
+    function setSettingsOpen(open) {
+        const panel = document.getElementById('settingsPanel');
+        const button = document.getElementById('settingsBtn');
+        if (!panel) return;
+        panel.classList.toggle('active', open);
+        button?.setAttribute('aria-expanded', String(open));
+    }
+
     function toggleSettings() {
         const panel = document.getElementById('settingsPanel');
         if (!panel) return;
-        panel.classList.toggle('active');
+        setSettingsOpen(!panel.classList.contains('active'));
     }
 
     window.toggleSettings = toggleSettings;
@@ -200,6 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const changeCodeSubmit = document.getElementById('changeCodeSubmit');
         const changeCodeStatus = document.getElementById('changeCodeStatus');
         const supabaseClient = window.supabaseClient;
+        let accessReturnFocus = null;
 
         function setAccessStatus(message, isError = false) {
             accessStatus.textContent = message;
@@ -207,6 +306,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         function openAccessModal() {
+            accessReturnFocus = document.activeElement;
             accessModal.classList.add('active');
             accessModal.setAttribute('aria-hidden', 'false');
             accessPassword.focus();
@@ -215,7 +315,11 @@ document.addEventListener('DOMContentLoaded', () => {
         function closeAccessModal() {
             accessModal.classList.remove('active');
             accessModal.setAttribute('aria-hidden', 'true');
+            if (accessReturnFocus?.isConnected) accessReturnFocus.focus();
+            accessReturnFocus = null;
         }
+
+        bindModalKeys(accessModal, closeAccessModal);
 
         function logoutAccess() {
             localStorage.removeItem(ACCESS_STORAGE_KEY);
@@ -329,13 +433,24 @@ document.addEventListener('DOMContentLoaded', () => {
         const button = document.getElementById('settingsBtn');
         if (!panel || !button) return;
         if (!panel.contains(event.target) && !button.contains(event.target)) {
-            panel.classList.remove('active');
+            setSettingsOpen(false);
         }
     });
+
+    // 通过 CSS 变量实时换色，无需改文件或重新部署
+    function applyThemeHue(hue) {
+        const root = document.documentElement.style;
+        root.setProperty('--primary', `hsl(${hue} 90% 60%)`);
+        root.setProperty('--primary-light', `hsl(${hue} 90% 76%)`);
+        root.setProperty('--primary-dark', `hsl(${hue} 82% 46%)`);
+        root.setProperty('--accent', `hsl(${(hue + 24) % 360} 90% 70%)`);
+        root.setProperty('--glass-shadow', `hsla(${hue} 80% 55% / 0.12)`);
+    }
 
     // 效果设置同步：更新背景亮度、粒子参数和点击文字开关，并持久化到本地
     function updateEffects() {
         const brightness = document.getElementById('bgBrightness').value;
+        const themeHue = document.getElementById('themeHue').value;
         const trailCount = document.getElementById('trailCount').value;
         const trailMinSize = document.getElementById('trailMinSize').value;
         const trailMaxSize = document.getElementById('trailMaxSize').value;
@@ -347,6 +462,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const clickTextEnabled = document.getElementById('clickTextToggle').checked;
 
         document.getElementById('brightnessValue').textContent = brightness;
+        document.getElementById('themeHueValue').textContent = `${themeHue}°`;
+        applyThemeHue(Number(themeHue));
         document.getElementById('trailCountValue').textContent = trailCount;
         document.getElementById('trailMinSizeValue').textContent = trailMinSize;
         document.getElementById('trailMaxSizeValue').textContent = trailMaxSize;
@@ -362,6 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         localStorage.setItem('effectSettings', JSON.stringify({
             brightness,
+            themeHue,
             particleEnabled,
             clickTextEnabled,
             trailCount,
@@ -383,6 +501,7 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const settings = JSON.parse(saved);
                 document.getElementById('bgBrightness').value = settings.brightness || 100;
+                document.getElementById('themeHue').value = settings.themeHue ?? 210;
                 document.getElementById('particleToggle').checked = settings.particleEnabled !== false;
                 document.getElementById('clickTextToggle').checked = settings.clickTextEnabled !== false;
                 document.getElementById('trailCount').value = settings.trailCount || 2;
@@ -406,6 +525,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('particleToggle').addEventListener('change', updateEffects);
     document.getElementById('clickTextToggle').addEventListener('change', updateEffects);
+    document.getElementById('themeReset')?.addEventListener('click', () => {
+        document.getElementById('themeHue').value = 210;
+        updateEffects();
+    });
 
     loadEffectSettings();
 
@@ -424,16 +547,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const MAX_PARTICLES = 800;
         const COLORS = ['#0077b6', '#00b4d8', '#48cae4', '#90e0ef', '#023e8a', '#0096c7', '#00a8e8', '#7ec8e3'];
+        const RGB_CACHE = new Map(COLORS.map((hex) => {
+            const value = hex.replace('#', '');
+            return [hex, `${parseInt(value.slice(0, 2), 16)}, ${parseInt(value.slice(2, 4), 16)}, ${parseInt(value.slice(4, 6), 16)}`];
+        }));
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let rafId = null;
+        let resizeTimer = null;
 
-        function setTrailState() {
-            const enabled = document.getElementById('particleToggle').checked;
-            window.__trailEnabled = enabled;
-            if (!enabled) {
-                particles = [];
-                const width = canvas.width / (Math.min(window.devicePixelRatio || 1, 2));
-                const height = canvas.height / (Math.min(window.devicePixelRatio || 1, 2));
-                ctx.clearRect(0, 0, width, height);
-            }
+        function clearCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+        }
+
+        function ensureAnimating() {
+            if (reduceMotion || !window.__trailEnabled || rafId !== null) return;
+            lastFrameTime = performance.now();
+            rafId = requestAnimationFrame(animate);
         }
 
         function readTrailSettings() {
@@ -458,14 +588,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.scale(dpr, dpr);
         }
 
-        function hexToRgb(hex) {
-            const match = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-            return match ? { r: parseInt(match[1], 16), g: parseInt(match[2], 16), b: parseInt(match[3], 16) } : { r: 100, g: 100, b: 100 };
-        }
-
         function getColor(particle, lifeRatio) {
-            const rgb = hexToRgb(particle.color);
-            return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${0.95 * lifeRatio})`;
+            return `rgba(${particle.rgb}, ${0.95 * lifeRatio})`;
         }
 
         function drawShape(x, y, size, lifeRatio, shape) {
@@ -515,6 +639,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const speed = (0.5 + Math.random() * 2.5) * config.speed;
                 const size = config.minSize + Math.random() * (config.maxSize - config.minSize);
                 const life = config.life + Math.floor(Math.random() * config.life * 0.6);
+                const color = COLORS[Math.floor(Math.random() * COLORS.length)];
                 particles.push({
                     x,
                     y,
@@ -523,7 +648,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     size,
                     life,
                     maxLife: life,
-                    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+                    color,
+                    rgb: RGB_CACHE.get(color),
                     shape: 'star',
                     rot: Math.random() * Math.PI * 2,
                     rS: (Math.random() - 0.5) * 0.15
@@ -544,12 +670,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         function drawParticles() {
-            const width = canvas.width / (Math.min(window.devicePixelRatio || 1, 2));
-            const height = canvas.height / (Math.min(window.devicePixelRatio || 1, 2));
-            ctx.clearRect(0, 0, width, height);
-
-            ctx.shadowBlur = 12;
-            ctx.shadowColor = '#4a9eff';
+            clearCanvas();
 
             for (const p of particles) {
                 const lifeRatio = Math.max(0, p.life / p.maxLife);
@@ -561,28 +682,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 drawShape(0, 0, p.size * lifeRatio, lifeRatio, p.shape);
                 ctx.restore();
             }
-
-            ctx.shadowBlur = 0;
         }
 
         function animate(ts) {
             const dt = Math.min(0.032, (ts - lastFrameTime) / 1000 || 0.016);
             lastFrameTime = ts;
-
-            setTrailState();
-            if (!window.__trailEnabled) {
-                requestAnimationFrame(animate);
-                return;
-            }
+            rafId = null;
 
             const config = readTrailSettings();
-            if (mouseInPage && ts - lastMoveTime < 80) {
-                spawnParticles(mouseX, mouseY, config);
-            }
+            const spawning = mouseInPage && ts - lastMoveTime < 80 && !reduceMotion;
+            if (spawning) spawnParticles(mouseX, mouseY, config);
 
             updateParticles(dt, config);
             drawParticles();
-            requestAnimationFrame(animate);
+
+            // 没有粒子且鼠标已停止时暂停动画，避免空转
+            if (particles.length > 0 || spawning) rafId = requestAnimationFrame(animate);
         }
 
         document.addEventListener('mousemove', (event) => {
@@ -597,6 +712,7 @@ document.addEventListener('DOMContentLoaded', () => {
             mouseY = event.clientY;
             mouseInPage = true;
             lastMoveTime = performance.now();
+            ensureAnimating();
         });
 
         document.addEventListener('mouseleave', () => {
@@ -608,6 +724,7 @@ document.addEventListener('DOMContentLoaded', () => {
             mouseY = event.clientY;
             mouseInPage = true;
             lastMoveTime = performance.now();
+            ensureAnimating();
         });
 
         document.addEventListener('touchmove', (event) => {
@@ -616,6 +733,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 mouseY = event.touches[0].clientY;
                 mouseInPage = true;
                 lastMoveTime = performance.now();
+                ensureAnimating();
             }
         }, { passive: true });
 
@@ -623,19 +741,36 @@ document.addEventListener('DOMContentLoaded', () => {
             mouseInPage = false;
         });
 
-        window.addEventListener('resize', resize);
+        document.getElementById('particleToggle').addEventListener('change', () => {
+            const enabled = document.getElementById('particleToggle').checked && !reduceMotion;
+            if (!enabled) {
+                particles = [];
+                clearCanvas();
+                if (rafId !== null) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+            } else {
+                ensureAnimating();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            window.clearTimeout(resizeTimer);
+            resizeTimer = window.setTimeout(resize, 150);
+        });
         resize();
-        requestAnimationFrame(animate);
     })();
 
     // 点击文字特效：左键点击时生成平滑上浮并淡出的文字
     (function() {
         const clickTextToggle = document.getElementById('clickTextToggle');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const words = ['✨', '🐱', '喵', '❤', '萌', '可爱', '太赞了', '棒棒哒', '喜欢', '美', '舒服', '绝了', '✓'];
         let clickIndex = 0;
 
         document.addEventListener('click', (event) => {
-            if (event.button !== 0 || !clickTextToggle.checked) return;
+            if (event.button !== 0 || !clickTextToggle.checked || reduceMotion) return;
 
             const clickX = event.clientX;
             const clickY = event.clientY;
@@ -821,6 +956,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     titleInput.value = item.title;
                     urlInput.value = item.url;
                     deleteButton.disabled = false;
+                    form.style.display = 'flex';
                     form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }
                 return;
@@ -936,7 +1072,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const linkHtml = isWebUrl
                     ? `<a href="${escapeHtml(webUrl)}" target="_blank" rel="noopener noreferrer">${faviconHtml}${contactPrefix}${displayTitle}</a>`
                     : `<span class="editable-link">${faviconHtml}${contactPrefix}${displayTitle || escapeHtml(item.title)}</span>`;
-                return `<li draggable="true" data-cat-link-id="${item.id}" data-cat-category="${categoryId}" data-cat-title="${escapeHtml(item.title)}" data-cat-url="${contactValue}">${linkHtml}<span class="recommendation-drag-handle admin-only" title="长按并拖动排序" aria-label="长按并拖动排序">⠿</span></li>`;
+                return `<li draggable="true" data-cat-link-id="${item.id}" data-cat-category="${categoryId}" data-cat-order="${Number(item.display_order) || 0}" data-cat-title="${escapeHtml(item.title)}" data-cat-url="${contactValue}">${linkHtml}<span class="recommendation-drag-handle admin-only" title="长按并拖动排序" aria-label="长按并拖动排序">⠿</span></li>`;
             }).join('');
         }
 
@@ -1007,9 +1143,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         async function loadAllCategoryLinks() {
             ensureCategoryShells();
-            for (const catId of CATEGORIES) {
-                await loadCategoryLinks(catId);
-            }
+            await Promise.all(CATEGORIES.map((catId) => loadCategoryLinks(catId)));
         }
 
         ensureCategoryShells();
@@ -1065,10 +1199,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const titleInput = form.querySelector('.cat-link-title');
             const urlInput = form.querySelector('.cat-link-url');
 
-            // 获取当前最大 display_order
+            // 新建时排到末尾；编辑时保留原位置
             const list = getCategoryList(categoryId);
-            const existingItems = list ? list.querySelectorAll('[data-cat-link-id]') : [];
-            const maxOrder = existingItems.length;
+            const existingItems = list ? [...list.querySelectorAll('[data-cat-link-id]')] : [];
+            const maxOrder = existingItems.length
+                ? Math.max(...existingItems.map((item) => Number(item.dataset.catOrder) || 0))
+                : 0;
+            const editingItem = idInput.value
+                ? existingItems.find((item) => item.dataset.catLinkId === idInput.value)
+                : null;
 
             const payload = {
                 p_access_token: window.getAccessToken(),
@@ -1076,7 +1215,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 p_category_id: categoryId,
                 p_title: titleInput.value.trim(),
                 p_url: urlInput.value.trim(),
-                p_display_order: maxOrder + 1
+                p_display_order: editingItem ? Number(editingItem.dataset.catOrder || 0) : maxOrder + 1
             };
 
             const { error } = await supabaseClient.rpc('admin_upsert_category_link', payload);
@@ -1117,7 +1256,6 @@ document.addEventListener('DOMContentLoaded', () => {
             await loadCategoryLinks(deleteBtn.dataset.catCategory);
         });
 
-        document.addEventListener('accessGranted', loadAllCategoryLinks);
         loadAllCategoryLinks();
     })();
 
@@ -1134,6 +1272,16 @@ document.addEventListener('DOMContentLoaded', () => {
             return div.innerHTML;
         }
 
+        function formatMessageTime(value) {
+            if (!value) return '';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '';
+            return new Intl.DateTimeFormat('zh-CN', {
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit', hour12: false
+            }).format(date);
+        }
+
         async function loadMessages() {
             if (!supabaseClient) return [];
 
@@ -1148,7 +1296,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 return [];
             }
 
-            return data || [];
+            const messages = data || [];
+            window.__messagesCache = messages;
+            document.dispatchEvent(new CustomEvent('messagesLoaded', { detail: messages }));
+            return messages;
         }
 
         function showMessageNotice(message) {
@@ -1194,11 +1345,11 @@ document.addEventListener('DOMContentLoaded', () => {
             list.innerHTML = messages.slice().reverse().map((message) => `
                 <div class="message-item">
                     <span class="msg-author">${escapeHtml(message.name)}</span>
-                    <span class="msg-time">${message.time}</span>
+                    <span class="msg-time">${formatMessageTime(message.created_at)}</span>
                     ${message.contact ? `<div class="msg-contact">联系方式：${escapeHtml(message.contact)}</div>` : ''}
                     <div class="msg-content">${escapeHtml(message.content).replace(/\n/g, '<br>')}</div>
                     ${message.image_url ? `<img class="msg-image" src="${escapeHtml(message.image_url)}" alt="留言图片" loading="lazy">` : ''}
-                    ${message.link_url ? `<a class="msg-link" href="${escapeHtml(message.link_url)}" target="_blank" rel="noopener noreferrer">🔗 打开留言链接</a>` : ''}
+                    ${message.link_url ? `<a class="msg-link" href="${escapeHtml(message.link_url)}" target="_blank" rel="nofollow noopener noreferrer ugc">🔗 打开留言链接</a>` : ''}
                     <div class="message-admin-actions admin-only">
                         <button class="recommendation-admin-action" type="button" data-message-delete="${message.id}">删除留言</button>
                     </div>
@@ -1255,13 +1406,19 @@ document.addEventListener('DOMContentLoaded', () => {
             let imageUrl = '';
             const imageFile = imageInput.files[0];
             if (imageFile) {
-                if (imageFile.size > 5 * 1024 * 1024) {
+                const allowedTypes = {
+                    'image/png': 'png',
+                    'image/jpeg': 'jpg',
+                    'image/gif': 'gif',
+                    'image/webp': 'webp'
+                };
+                const extension = allowedTypes[imageFile.type];
+                if (!extension || imageFile.size > 5 * 1024 * 1024) {
                     submitButton.disabled = false;
-                    showMessageNotice('图片不能超过 5MB 喵~');
+                    showMessageNotice('只支持 PNG/JPG/GIF/WEBP 图片，且不能超过 5MB 喵~');
                     return;
                 }
                 uploadStatus.textContent = '图片上传中喵~';
-                const extension = imageFile.name.split('.').pop().toLowerCase();
                 const path = `guest/${crypto.randomUUID()}.${extension}`;
                 const upload = await supabaseClient.storage.from('message-images').upload(path, imageFile, { upsert: false });
                 if (upload.error) {
@@ -1298,5 +1455,238 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         renderMessages();
+    })();
+
+    // 月历：按留言日期高亮，思路与 Mizuki 主题按文章日期标记一致
+    (function() {
+        const grid = document.getElementById('calendarGrid');
+        const title = document.getElementById('calendarTitle');
+        const prev = document.getElementById('calendarPrev');
+        const next = document.getElementById('calendarNext');
+        if (!grid || !title || !prev || !next) return;
+
+        const now = new Date();
+        let year = now.getFullYear();
+        let month = now.getMonth();
+        let dayCounts = new Map();
+
+        function dateKey(value) {
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '';
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        }
+
+        function render() {
+            title.textContent = `${year} 年 ${month + 1} 月`;
+            grid.innerHTML = '';
+
+            const firstWeekday = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            for (let i = 0; i < firstWeekday; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'calendar-day is-empty';
+                grid.appendChild(empty);
+            }
+
+            const todayKey = dateKey(new Date());
+            for (let day = 1; day <= daysInMonth; day++) {
+                const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const count = dayCounts.get(key) || 0;
+                const cell = document.createElement('div');
+                cell.className = 'calendar-day';
+                cell.textContent = String(day);
+                if (key === todayKey) cell.classList.add('is-today');
+                if (count > 0) {
+                    cell.classList.add('has-messages');
+                    cell.setAttribute('role', 'button');
+                    cell.tabIndex = 0;
+                    cell.title = `${key}：${count} 条留言`;
+                    cell.setAttribute('aria-label', cell.title);
+                }
+                grid.appendChild(cell);
+            }
+        }
+
+        function update(messages) {
+            dayCounts = new Map();
+            (messages || []).forEach((message) => {
+                const key = dateKey(message.created_at);
+                if (key) dayCounts.set(key, (dayCounts.get(key) || 0) + 1);
+            });
+            render();
+        }
+
+        function openDay(event) {
+            if (event.target.closest('.has-messages')) switchTab('message');
+        }
+
+        grid.addEventListener('click', openDay);
+        grid.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') openDay(event);
+        });
+        prev.addEventListener('click', () => {
+            month -= 1;
+            if (month < 0) { month = 11; year -= 1; }
+            render();
+        });
+        next.addEventListener('click', () => {
+            month += 1;
+            if (month > 11) { month = 0; year += 1; }
+            render();
+        });
+
+        document.addEventListener('messagesLoaded', (event) => update(event.detail));
+        if (window.__messagesCache) update(window.__messagesCache);
+        else render();
+    })();
+
+    // 音乐播放器：本地 mp3 列表，用户点击后才播放（浏览器禁止自动播放）
+    (function() {
+        const audio = new Audio();
+        audio.preload = 'none';
+        const playlist = [
+            { title: 'Track 01', artist: '未知歌手', url: 'Resources/music/track-01.mp3', cover: '' },
+            { title: 'Track 02', artist: '未知歌手', url: 'Resources/music/track-02.mp3', cover: '' },
+            { title: 'Track 03', artist: '未知歌手', url: 'Resources/music/track-03.mp3', cover: '' }
+        ];
+        let index = 0;
+
+        const cover = document.getElementById('musicCover');
+        const title = document.getElementById('musicTitle');
+        const artist = document.getElementById('musicArtist');
+        const playButton = document.getElementById('musicPlay');
+        const prevButton = document.getElementById('musicPrev');
+        const nextButton = document.getElementById('musicNext');
+        const listButton = document.getElementById('musicListBtn');
+        const list = document.getElementById('musicPlaylist');
+        const progress = document.getElementById('musicProgress');
+        const volume = document.getElementById('musicVolume');
+        const currentLabel = document.getElementById('musicCurrent');
+        const durationLabel = document.getElementById('musicDuration');
+        const status = document.getElementById('musicStatus');
+        if (!cover || !title || !playButton || !list) return;
+
+        audio.volume = Number(volume?.value || 0.7);
+
+        function formatTime(seconds) {
+            if (!Number.isFinite(seconds)) return '0:00';
+            const total = Math.floor(seconds);
+            return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+        }
+
+        function renderList() {
+            list.innerHTML = '';
+            playlist.forEach((track, trackIndex) => {
+                const item = document.createElement('li');
+                item.textContent = `${String(trackIndex + 1).padStart(2, '0')}. ${track.title} - ${track.artist}`;
+                if (trackIndex === index) item.classList.add('is-current');
+                item.addEventListener('click', () => setTrack(trackIndex, true));
+                list.appendChild(item);
+            });
+        }
+
+        function setTrack(nextIndex, autoplay) {
+            index = (nextIndex + playlist.length) % playlist.length;
+            const track = playlist[index];
+            audio.src = track.url;
+            title.textContent = track.title;
+            artist.textContent = track.artist;
+            cover.innerHTML = track.cover
+                ? `<img src="${escapeHtmlAttr(track.cover)}" alt="" loading="lazy">`
+                : '';
+            progress.value = 0;
+            currentLabel.textContent = '0:00';
+            durationLabel.textContent = '0:00';
+            status.textContent = '';
+            renderList();
+            if (autoplay) play();
+        }
+
+        function escapeHtmlAttr(value) {
+            const div = document.createElement('div');
+            div.textContent = value;
+            return div.innerHTML;
+        }
+
+        function updatePlayButton() {
+            playButton.textContent = audio.paused ? '播放' : '暂停';
+            playButton.setAttribute('aria-label', audio.paused ? '播放' : '暂停');
+        }
+
+        function play() {
+            const promise = audio.play();
+            if (promise?.catch) {
+                promise.then(updatePlayButton).catch(() => {
+                    status.textContent = '无法播放：请确认 Resources/music 目录中有对应 mp3 文件喵~';
+                    updatePlayButton();
+                });
+            }
+        }
+
+        playButton.addEventListener('click', () => {
+            if (audio.paused) play();
+            else audio.pause();
+        });
+        prevButton?.addEventListener('click', () => setTrack(index - 1, !audio.paused));
+        nextButton?.addEventListener('click', () => setTrack(index + 1, !audio.paused));
+        listButton?.addEventListener('click', () => {
+            const expanded = !list.hidden;
+            list.hidden = expanded;
+            listButton.setAttribute('aria-expanded', String(!expanded));
+        });
+
+        progress?.addEventListener('input', () => {
+            if (Number.isFinite(audio.duration)) {
+                audio.currentTime = (Number(progress.value) / 100) * audio.duration;
+            }
+        });
+        volume?.addEventListener('input', () => {
+            audio.volume = Number(volume.value);
+        });
+
+        audio.addEventListener('timeupdate', () => {
+            currentLabel.textContent = formatTime(audio.currentTime);
+            if (Number.isFinite(audio.duration) && audio.duration > 0) {
+                progress.value = Math.round((audio.currentTime / audio.duration) * 100);
+            }
+        });
+        audio.addEventListener('loadedmetadata', () => {
+            durationLabel.textContent = formatTime(audio.duration);
+        });
+        audio.addEventListener('ended', () => setTrack(index + 1, true));
+        audio.addEventListener('play', updatePlayButton);
+        audio.addEventListener('pause', updatePlayButton);
+        audio.addEventListener('error', () => {
+            status.textContent = '音乐文件加载失败，请把 mp3 放到 Resources/music 目录喵~';
+            updatePlayButton();
+        });
+
+        setTrack(0, false);
+    })();
+
+    // 网站访问次数：每个浏览器会话只记一次，结果存 Supabase
+    (async function() {
+        const counter = document.getElementById('siteVisitCount');
+        if (!counter) return;
+        const storageKey = 'meow_site_visit_count';
+        const cached = sessionStorage.getItem(storageKey);
+        if (cached) {
+            counter.textContent = cached;
+            return;
+        }
+        if (!window.supabaseClient) {
+            counter.textContent = '统计未配置';
+            return;
+        }
+
+        const { data, error } = await window.supabaseClient.rpc('record_site_visit');
+        if (error || data == null) {
+            counter.textContent = '统计暂不可用';
+            console.error('Failed to record site visit:', error);
+            return;
+        }
+        const count = String(data);
+        counter.textContent = count;
+        sessionStorage.setItem(storageKey, count);
     })();
 });

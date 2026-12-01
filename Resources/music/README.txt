@@ -1,8 +1,10 @@
-Put three audio files in this folder:
+把你有使用权的音频文件按以下名称放进这个目录：
 
 track-01.mp3
 track-02.mp3
 track-03.mp3
 
-The website starts with track-01, plays the playlist in order, and loops back to the first track.
-You can replace these files with music you have permission to use. To change titles, edit the playlist in script.js.
+页面右下角的播放器会按列表顺序播放，播完最后一首后回到第一首。
+浏览器不允许网站自动出声，所以需要访客自己点击“播放”。
+
+想改歌曲名、歌手名、封面或歌单长度，请编辑 script.js 末尾音乐播放器模块里的 playlist 数组。

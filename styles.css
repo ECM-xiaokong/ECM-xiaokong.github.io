@@ -19,7 +19,7 @@
     --text-primary: #1a2a4a;
     --text-secondary: #4a6a8a;
     --card-radius: 20px;
-    --blur-intensity: 8;
+    --blur-intensity: 6;
     --glass-opacity: 0.15;
     --particle-intensity: 1;
     --bg-brightness: 1;
@@ -32,7 +32,7 @@ html {
 
 /* 页面底层：马卡龙渐变背景和基础排版 */
 body {
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'JetBrains Mono', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
     min-height: 100vh;
     background: linear-gradient(120deg, #dff7ff 0%, #e8e4ff 35%, #fff1f6 68%, #dcf8e9 100%);
     color: var(--text-primary);
@@ -97,6 +97,113 @@ body::before {
     z-index: 10;
 }
 
+/* 侧边导航：宽屏显示，窄屏自动回退到顶部标签 */
+.side-nav {
+    display: none;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 220px;
+    flex-direction: column;
+    padding: 28px 18px 20px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-right: 1px solid var(--glass-border);
+    z-index: 900;
+}
+
+@media (min-width: 1100px) {
+    body {
+        padding-left: 220px;
+    }
+
+    .side-nav {
+        display: flex;
+    }
+
+    .container {
+        max-width: min(1000px, calc(100vw - 260px));
+    }
+}
+
+.side-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(74, 158, 255, 0.15);
+}
+
+.side-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid rgba(255, 255, 255, 0.7);
+}
+
+.side-profile strong {
+    font-size: 1rem;
+}
+
+.side-profile span {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.side-nav-links {
+    flex: 1;
+    overflow-y: auto;
+    margin-top: 18px;
+}
+
+.side-group-title {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    margin: 16px 0 6px 10px;
+    letter-spacing: 0.08em;
+}
+
+.side-nav-links a,
+.side-nav-links button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 9px 12px;
+    margin-bottom: 3px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.side-nav-links a:hover,
+.side-nav-links button:hover {
+    background: rgba(74, 158, 255, 0.12);
+    color: var(--primary-dark);
+}
+
+.side-nav-links .active {
+    background: rgba(74, 158, 255, 0.18);
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+.side-nav-footer {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    text-align: center;
+    padding-top: 14px;
+    border-top: 1px solid rgba(74, 158, 255, 0.15);
+}
+
 /* 标签导航：横向排列各个页面入口 */
 .tab-nav {
     display: flex;
@@ -159,8 +266,8 @@ body::before {
 /* 玻璃卡片：承载各页面的主要内容 */
 .glass-card {
     background: var(--glass-bg);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--glass-border);
     border-radius: var(--card-radius);
     box-shadow: 0 8px 32px var(--glass-shadow);
@@ -1100,6 +1207,22 @@ body.is-access-granted .auth-logout {
     text-align: right;
 }
 
+.theme-reset {
+    margin-top: 8px;
+    border: 1px solid rgba(74, 158, 255, 0.35);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--text-secondary);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.theme-reset:hover {
+    color: var(--primary-dark);
+    border-color: var(--primary);
+}
+
 .settings-content::-webkit-scrollbar {
     width: 6px;
 }
@@ -1148,4 +1271,275 @@ body.is-access-granted .auth-logout {
         width: 240px;
     }
 
+    .container {
+        padding: 0 12px;
+    }
+
+}
+
+/* 讨论区懒加载占位提示 */
+.giscus-placeholder {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 24px 0;
+    font-size: 0.9rem;
+}
+
+/* 键盘焦点统一可见样式 */
+.tab-btn:focus-visible,
+.auth-btn:focus-visible,
+.settings-btn:focus-visible,
+.edit-mode-btn:focus-visible,
+.btn:focus-visible,
+.footer a:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+}
+
+/* 尊重系统“减少动态效果”设置 */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    body::before {
+        animation: none !important;
+    }
+
+    #cursor-fx-canvas {
+        display: none;
+    }
+
+    .glass-card:hover,
+    .avatar:hover {
+        transform: none;
+    }
+}
+
+/* 月历组件：标记有留言的日期 */
+.calendar-widget {
+    max-width: 460px;
+    margin: 0 auto;
+}
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 12px;
+}
+
+.calendar-header strong {
+    font-size: 1.05rem;
+}
+
+.calendar-header button,
+.music-actions button {
+    border: 1px solid rgba(74, 158, 255, 0.35);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--text-primary);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.calendar-header button:hover,
+.music-actions button:hover {
+    background: rgba(74, 158, 255, 0.16);
+}
+
+.calendar-weekdays,
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    text-align: center;
+}
+
+.calendar-weekdays {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.calendar-day {
+    position: relative;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    border: 1px solid transparent;
+}
+
+.calendar-day.is-empty {
+    visibility: hidden;
+}
+
+.calendar-day.is-today {
+    border-color: var(--primary);
+    font-weight: 700;
+}
+
+.calendar-day.has-messages {
+    background: rgba(74, 158, 255, 0.18);
+    cursor: pointer;
+}
+
+.calendar-day.has-messages::after {
+    content: '';
+    position: absolute;
+    bottom: 5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--primary);
+}
+
+.calendar-tip {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    margin-top: 16px;
+}
+
+/* 音乐播放器 */
+.music-player {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    width: min(360px, calc(100vw - 40px));
+    z-index: 1000;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 10px 32px rgba(74, 158, 255, 0.18);
+}
+
+.music-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.music-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.music-cover {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 auto;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary-light), var(--accent));
+}
+
+.music-cover img {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.music-title,
+.music-artist {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.85rem;
+}
+
+.music-artist {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.music-actions {
+    display: flex;
+    gap: 4px;
+    flex: 0 0 auto;
+}
+
+.music-actions button {
+    padding: 5px 8px;
+    font-size: 0.75rem;
+}
+
+.music-actions .music-play {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+}
+
+.music-progress-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+}
+
+.music-progress-row input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+}
+
+.music-progress-row #musicVolume {
+    width: 56px;
+}
+
+.music-playlist {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 8px 0 0;
+    border-top: 1px solid rgba(74, 158, 255, 0.15);
+    max-height: 160px;
+    overflow-y: auto;
+    font-size: 0.8rem;
+}
+
+.music-playlist li {
+    padding: 5px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.music-playlist li:hover,
+.music-playlist li.is-current {
+    background: rgba(74, 158, 255, 0.15);
+}
+
+.music-status {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    margin-top: 6px;
+}
+
+@media (max-width: 640px) {
+    .music-player {
+        right: 10px;
+        bottom: 10px;
+        width: calc(100vw - 20px);
+    }
 }
