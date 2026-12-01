@@ -318,6 +318,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.toggleSettings = toggleSettings;
 
+    // 顶栏下拉：悬停/聚焦展开时同步 aria-expanded（展开本身由 CSS :hover 驱动）
+    document.querySelectorAll('.top-group').forEach((group) => {
+        const title = group.querySelector('.top-group-title');
+        if (!title) return;
+        const setExpanded = (value) => title.setAttribute('aria-expanded', String(value));
+        group.addEventListener('mouseenter', () => setExpanded(true));
+        group.addEventListener('mouseleave', () => setExpanded(false));
+        title.addEventListener('focus', () => setExpanded(true));
+        group.addEventListener('focusout', (event) => {
+            if (!group.contains(event.relatedTarget)) setExpanded(false);
+        });
+    });
+
     // 访问暗号：通过 Supabase RPC 校验，成功后 30 天内免重复输入
     (function() {
         const accessButton = document.getElementById('accessButton');

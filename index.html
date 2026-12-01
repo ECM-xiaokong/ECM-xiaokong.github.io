@@ -19,7 +19,7 @@
     <link rel="apple-touch-icon" href="Resources/TX.png">
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://hmkgeaybusuaecrseybm.supabase.co">
-    <link rel="stylesheet" href="styles.css?v=20261201-10">
+    <link rel="stylesheet" href="styles.css?v=20261201-11">
 </head>
 <body>
 
@@ -160,31 +160,31 @@
             </a>
 
             <nav class="top-nav-links" aria-label="主导航">
-                <details class="top-group" open>
-                    <summary class="top-group-title">主页</summary>
+                <div class="top-group">
+                    <div class="top-group-title" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">主页</div>
                     <div class="top-dropdown">
                         <button type="button" class="side-nav-link active" data-tab="home" onclick="switchTab('home', event)">导航页</button>
                         <button type="button" class="side-nav-link" data-tab="message" onclick="switchTab('message', event)">留言板</button>
                         <button type="button" class="side-nav-link" data-tab="discuss" onclick="switchTab('discuss', event)">讨论区</button>
                         <button type="button" class="side-nav-link" data-tab="other" onclick="switchTab('other', event)">日历</button>
                     </div>
-                </details>
+                </div>
 
-                <details class="top-group">
-                    <summary class="top-group-title">链接</summary>
+                <div class="top-group">
+                    <div class="top-group-title" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">链接</div>
                     <div class="top-dropdown">
                         <a href="https://github.com/ECM-xiaokong" target="_blank" rel="noopener noreferrer">GitHub</a>
                         <button type="button" onclick="window.openAccessModal()">站长推荐</button>
                     </div>
-                </details>
+                </div>
 
-                <details class="top-group">
-                    <summary class="top-group-title">本站</summary>
+                <div class="top-group">
+                    <div class="top-group-title" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">本站</div>
                     <div class="top-dropdown">
                         <button type="button" onclick="toggleSettings()">效果设置</button>
                         <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer">站点地图</a>
                     </div>
-                </details>
+                </div>
             </nav>
 
             <div class="top-actions">
@@ -384,7 +384,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=20261201-10"></script>
+    <script src="script.js?v=20261201-11"></script>
 
 </body>
 </html>
