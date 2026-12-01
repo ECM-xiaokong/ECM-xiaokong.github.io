@@ -19,7 +19,7 @@
     <link rel="apple-touch-icon" href="Resources/TX.png">
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://hmkgeaybusuaecrseybm.supabase.co">
-    <link rel="stylesheet" href="styles.css?v=20261201-4">
+    <link rel="stylesheet" href="styles.css?v=20261201-6">
 </head>
 <body>
 
@@ -161,24 +161,35 @@
     <!-- 侧边导航：参考 Mizuki/Yukioo 的分组式侧栏布局 -->
     <aside class="side-nav" id="sideNav" aria-label="侧边导航">
         <div class="side-profile">
+            <div class="side-banner" aria-hidden="true"></div>
             <img src="Resources/TouXiang1.jpg" alt="站长头像" class="side-avatar">
             <strong>喵の小窝</strong>
             <span>晓空的个人小站</span>
+            <div class="side-social">
+                <a href="https://github.com/ECM-xiaokong" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <button type="button" onclick="window.openAccessModal()">暗号</button>
+            </div>
         </div>
         <nav class="side-nav-links">
-            <p class="side-group-title">主页</p>
-            <button type="button" class="side-nav-link active" data-tab="home" onclick="switchTab('home', event)">导航页</button>
-            <button type="button" class="side-nav-link" data-tab="message" onclick="switchTab('message', event)">留言板</button>
-            <button type="button" class="side-nav-link" data-tab="discuss" onclick="switchTab('discuss', event)">讨论区</button>
-            <button type="button" class="side-nav-link" data-tab="other" onclick="switchTab('other', event)">日历</button>
+            <details class="side-group" open>
+                <summary class="side-group-title">主页</summary>
+                <button type="button" class="side-nav-link active" data-tab="home" onclick="switchTab('home', event)">导航页</button>
+                <button type="button" class="side-nav-link" data-tab="message" onclick="switchTab('message', event)">留言板</button>
+                <button type="button" class="side-nav-link" data-tab="discuss" onclick="switchTab('discuss', event)">讨论区</button>
+                <button type="button" class="side-nav-link" data-tab="other" onclick="switchTab('other', event)">日历</button>
+            </details>
 
-            <p class="side-group-title">链接</p>
-            <a href="https://github.com/ECM-xiaokong" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <button type="button" onclick="window.openAccessModal()">站长推荐</button>
+            <details class="side-group" open>
+                <summary class="side-group-title">链接</summary>
+                <a href="https://github.com/ECM-xiaokong" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <button type="button" onclick="window.openAccessModal()">站长推荐</button>
+            </details>
 
-            <p class="side-group-title">本站</p>
-            <button type="button" onclick="toggleSettings()">效果设置</button>
-            <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer">站点地图</a>
+            <details class="side-group" open>
+                <summary class="side-group-title">本站</summary>
+                <button type="button" onclick="toggleSettings()">效果设置</button>
+                <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer">站点地图</a>
+            </details>
         </nav>
         <div class="side-nav-footer">© 2026 晓空</div>
     </aside>
@@ -338,7 +349,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=20261201-4"></script>
+    <script src="script.js?v=20261201-6"></script>
 
 </body>
 </html>
