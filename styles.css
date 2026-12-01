@@ -1639,10 +1639,165 @@ body.is-access-granted .auth-logout {
     margin-top: 6px;
 }
 
+/* 右下角可收起小工具面板：日历 + 音乐 */
+.floating-widget {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    width: min(380px, calc(100vw - 40px));
+    z-index: 1000;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.62);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow: 6px 8px 24px rgba(74, 158, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    overflow: hidden;
+    transition: width 0.25s ease;
+}
+
+.floating-widget.is-collapsed {
+    width: auto;
+}
+
+.widget-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    border-bottom: 1px solid rgba(74, 158, 255, 0.15);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.floating-widget.is-collapsed .widget-toggle {
+    border-bottom: none;
+    padding: 9px 16px;
+}
+
+.widget-toggle-arrow {
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    padding: 3px;
+    transform: rotate(45deg);
+    transition: transform 0.25s ease;
+    margin-right: 3px;
+}
+
+.floating-widget:not(.is-collapsed) .widget-toggle-arrow {
+    transform: rotate(225deg);
+}
+
+.widget-body {
+    padding: 12px 14px 14px;
+}
+
+.floating-widget.is-collapsed .widget-body {
+    display: none;
+}
+
+.widget-calendar {
+    border-bottom: 1px solid rgba(74, 158, 255, 0.15);
+    padding-bottom: 10px;
+}
+
+.calendar-widget {
+    max-width: none;
+    margin: 0;
+}
+
+.music-player {
+    position: static;
+    width: 100%;
+    padding: 12px 0 0;
+    margin: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+/* 立体 + 毛玻璃质感按钮 */
+.btn,
+.tab-btn,
+.auth-btn,
+.settings-btn,
+.edit-mode-btn,
+.side-nav-links a,
+.side-nav-links button,
+.calendar-header button,
+.music-actions button,
+.theme-reset,
+.side-social a,
+.side-social button,
+.widget-toggle,
+.auth-close,
+.settings-close,
+.confirm-actions button,
+.recommendation-admin-action,
+.delete-link-button,
+.admin-cancel-button,
+.msg-expand {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(232, 242, 255, 0.62));
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow: 3px 3px 8px rgba(74, 158, 255, 0.16),
+                -3px -3px 8px rgba(255, 255, 255, 0.72),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--text-primary);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.2s ease;
+}
+
+.btn:hover,
+.tab-btn:hover,
+.auth-btn:hover,
+.settings-btn:hover,
+.edit-mode-btn:hover,
+.side-nav-links a:hover,
+.side-nav-links button:hover,
+.calendar-header button:hover,
+.music-actions button:hover,
+.theme-reset:hover,
+.side-social a:hover,
+.side-social button:hover,
+.widget-toggle:hover,
+.auth-close:hover,
+.settings-close:hover,
+.confirm-actions button:hover,
+.recommendation-admin-action:hover,
+.delete-link-button:hover,
+.admin-cancel-button:hover,
+.msg-expand:hover {
+    transform: translateY(-1px);
+    box-shadow: 4px 5px 12px rgba(74, 158, 255, 0.22),
+                -3px -3px 8px rgba(255, 255, 255, 0.8),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.tab-btn.active,
+.side-nav-links .active,
+.music-actions .music-play,
+.btn {
+    background: linear-gradient(145deg, var(--primary-light), var(--primary-dark));
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.45);
+    box-shadow: 3px 4px 10px rgba(74, 158, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
 @media (max-width: 640px) {
-    .music-player {
+    .floating-widget {
         right: 10px;
         bottom: 10px;
         width: calc(100vw - 20px);
+    }
+
+    .floating-widget.is-collapsed {
+        width: auto;
     }
 }

@@ -209,9 +209,35 @@ document.addEventListener('DOMContentLoaded', () => {
         container.appendChild(script);
     }
 
+    // 右下角小工具面板：日历 + 音乐，可整体收起
+    function setWidgetOpen(open) {
+        const widget = document.getElementById('floatingWidget');
+        const body = document.getElementById('widgetBody');
+        const toggle = document.getElementById('widgetToggle');
+        if (!widget || !body || !toggle) return;
+        widget.classList.toggle('is-collapsed', !open);
+        body.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        localStorage.setItem('meow_widget_open', open ? '1' : '0');
+    }
+
+    window.setWidgetOpen = setWidgetOpen;
+    window.toggleWidget = () => {
+        const widget = document.getElementById('floatingWidget');
+        setWidgetOpen(widget ? widget.classList.contains('is-collapsed') : true);
+    };
+    window.openWidget = () => setWidgetOpen(true);
+
+    document.getElementById('widgetToggle')?.addEventListener('click', window.toggleWidget);
+    setWidgetOpen(localStorage.getItem('meow_widget_open') !== '0');
+
     // 标签页切换：同步内容面板、导航按钮和无障碍状态
     function switchTab(tabName, event) {
         if (event) event.preventDefault();
+        if (tabName === 'other') {
+            window.openWidget();
+            return;
+        }
 
         const requestedContent = document.getElementById(tabName);
         if (requestedContent?.hasAttribute('data-access-required') && !hasValidAccess()) {

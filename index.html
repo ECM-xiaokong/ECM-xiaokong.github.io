@@ -19,7 +19,7 @@
     <link rel="apple-touch-icon" href="Resources/TX.png">
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://hmkgeaybusuaecrseybm.supabase.co">
-    <link rel="stylesheet" href="styles.css?v=20261201-6">
+    <link rel="stylesheet" href="styles.css?v=20261201-7">
 </head>
 <body>
 
@@ -288,22 +288,13 @@
             </section>
         </div>
 
-        <!-- 其他：月历小组件，标记有留言的日期 -->
+        <!-- 其他：日历已移入右下角小工具面板 -->
         <div id="other" class="tab-content" role="tabpanel" aria-labelledby="tab-other" data-access-required>
             <section class="glass-card">
                 <h2 class="section-title">✨ 其他内容</h2>
-                <div class="calendar-widget" id="calendarWidget">
-                    <div class="calendar-header">
-                        <button type="button" id="calendarPrev" aria-label="上个月">上个月</button>
-                        <strong id="calendarTitle"></strong>
-                        <button type="button" id="calendarNext" aria-label="下个月">下个月</button>
-                    </div>
-                    <div class="calendar-weekdays" aria-hidden="true">
-                        <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
-                    </div>
-                    <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="留言日历"></div>
-                    <p class="calendar-tip">有留言的日期会高亮显示，点击日期去留言板查看喵~</p>
-                </div>
+                <p style="color:var(--text-secondary);line-height:1.8;">
+                    日历和音乐播放器已经合并到右下角的“小工具”面板啦，点击“日历”导航即可展开。
+                </p>
             </section>
         </div>
 
@@ -320,36 +311,59 @@
 
     </main>
 
-    <!-- 音乐播放器：默认折叠，用户点击后才播放，不会自动出声 -->
-    <aside class="music-player" id="musicPlayer" aria-label="音乐播放器">
-        <div class="music-bar">
-            <div class="music-meta">
-                <div class="music-cover" id="musicCover" aria-hidden="true"></div>
-                <div>
-                    <div class="music-title" id="musicTitle">还没有音乐喵~</div>
-                    <div class="music-artist" id="musicArtist">把 mp3 放进 Resources/music 即可播放</div>
+    <!-- 右下角小工具：日历 + 音乐播放器，整体可收起 -->
+    <aside class="floating-widget" id="floatingWidget" aria-label="日历与音乐小工具">
+        <button type="button" class="widget-toggle" id="widgetToggle" aria-expanded="true" aria-controls="widgetBody">
+            <span>小工具</span>
+            <span class="widget-toggle-arrow" aria-hidden="true"></span>
+        </button>
+        <div class="widget-body" id="widgetBody">
+            <section class="widget-calendar" aria-label="留言日历">
+                <div class="calendar-widget" id="calendarWidget">
+                    <div class="calendar-header">
+                        <button type="button" id="calendarPrev" aria-label="上个月">上个月</button>
+                        <strong id="calendarTitle"></strong>
+                        <button type="button" id="calendarNext" aria-label="下个月">下个月</button>
+                    </div>
+                    <div class="calendar-weekdays" aria-hidden="true">
+                        <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="留言日历"></div>
+                    <p class="calendar-tip">有留言的日期会高亮显示，点击日期去留言板查看喵~</p>
                 </div>
-            </div>
-            <div class="music-actions">
-                <button type="button" id="musicPrev" aria-label="上一首">上一首</button>
-                <button type="button" id="musicPlay" class="music-play" aria-label="播放">播放</button>
-                <button type="button" id="musicNext" aria-label="下一首">下一首</button>
-                <button type="button" id="musicListBtn" aria-label="展开播放列表" aria-expanded="false">列表</button>
+            </section>
+
+            <div class="music-player" id="musicPlayer" aria-label="音乐播放器">
+                <div class="music-bar">
+                    <div class="music-meta">
+                        <div class="music-cover" id="musicCover" aria-hidden="true"></div>
+                        <div>
+                            <div class="music-title" id="musicTitle">还没有音乐喵~</div>
+                            <div class="music-artist" id="musicArtist">把 mp3 放进 Resources/music 即可播放</div>
+                        </div>
+                    </div>
+                    <div class="music-actions">
+                        <button type="button" id="musicPrev" aria-label="上一首">上一首</button>
+                        <button type="button" id="musicPlay" class="music-play" aria-label="播放">播放</button>
+                        <button type="button" id="musicNext" aria-label="下一首">下一首</button>
+                        <button type="button" id="musicListBtn" aria-label="展开播放列表" aria-expanded="false">列表</button>
+                    </div>
+                </div>
+                <div class="music-progress-row">
+                    <span id="musicCurrent">0:00</span>
+                    <input type="range" id="musicProgress" min="0" max="100" value="0" step="1" aria-label="播放进度">
+                    <span id="musicDuration">0:00</span>
+                    <input type="range" id="musicVolume" min="0" max="1" step="0.05" value="0.7" aria-label="音量">
+                </div>
+                <ol class="music-playlist" id="musicPlaylist" hidden></ol>
+                <div class="music-status" id="musicStatus" role="status"></div>
             </div>
         </div>
-        <div class="music-progress-row">
-            <span id="musicCurrent">0:00</span>
-            <input type="range" id="musicProgress" min="0" max="100" value="0" step="1" aria-label="播放进度">
-            <span id="musicDuration">0:00</span>
-            <input type="range" id="musicVolume" min="0" max="1" step="0.05" value="0.7" aria-label="音量">
-        </div>
-        <ol class="music-playlist" id="musicPlaylist" hidden></ol>
-        <div class="music-status" id="musicStatus" role="status"></div>
     </aside>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=20261201-6"></script>
+    <script src="script.js?v=20261201-7"></script>
 
 </body>
 </html>
