@@ -110,12 +110,19 @@ body::before {
 }
 
 .top-nav-inner {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 8px 20px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 8px clamp(12px, 3vw, 32px);
     display: flex;
     align-items: center;
     gap: 16px;
+    box-sizing: border-box;
+}
+
+/* 顶栏已承担分区切换，隐藏旧的标签导航条 */
+.tab-nav {
+    display: none !important;
 }
 
 .top-brand {
