@@ -19,7 +19,7 @@
     <link rel="apple-touch-icon" href="Resources/TX.png">
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://hmkgeaybusuaecrseybm.supabase.co">
-    <link rel="stylesheet" href="styles.css?v=20261201-9">
+    <link rel="stylesheet" href="styles.css?v=20261201-10">
 </head>
 <body>
 
@@ -118,13 +118,6 @@
         </div>
     </div>
 
-    <!-- 顶部操作区：登录注册和效果设置 -->
-    <div class="top-actions">
-        <button class="auth-btn arrow-btn" id="accessButton" type="button" title="输入访问暗号"><span class="btn-label">🔑 暗号</span><span class="btn-arrow" aria-hidden="true"></span></button>
-        <button class="edit-mode-btn admin-only arrow-btn" id="editModeBtn" type="button" title="开启编辑模式" aria-pressed="false"><span class="btn-label">✏️ 编辑模式</span><span class="btn-arrow" aria-hidden="true"></span></button>
-        <button class="settings-btn arrow-btn" id="settingsBtn" onclick="toggleSettings()" title="效果设置" aria-label="效果设置" aria-controls="settingsPanel" aria-expanded="false"><span class="btn-label">⚙️</span><span class="btn-arrow" aria-hidden="true"></span></button>
-    </div>
-
     <!-- 访问暗号弹窗：暗号交给 Supabase 校验，授权状态本地保留 30 天 -->
     <div class="auth-modal" id="accessModal" aria-hidden="true">
         <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
@@ -158,41 +151,49 @@
         </div>
     </div>
 
-    <!-- 侧边导航：参考 Mizuki/Yukioo 的分组式侧栏布局 -->
-    <aside class="side-nav" id="sideNav" aria-label="侧边导航">
-        <div class="side-profile">
-            <div class="side-banner" aria-hidden="true"></div>
-            <img src="Resources/TouXiang1.jpg" alt="站长头像" class="side-avatar">
-            <strong>喵の小窝</strong>
-            <span>晓空的个人小站</span>
-            <div class="side-social">
-                <a href="https://github.com/ECM-xiaokong" target="_blank" rel="noopener noreferrer">GitHub</a>
-                <button type="button" onclick="window.openAccessModal()">暗号</button>
+    <!-- 置顶导航栏：Yukioo 风格的横向顶栏，分组可展开 -->
+    <header class="top-nav" id="topNav">
+        <div class="top-nav-inner">
+            <a class="top-brand" href="#home" onclick="switchTab('home', event); return false;">
+                <img src="Resources/TouXiang1.jpg" alt="" class="top-brand-avatar">
+                <span>喵の小窝</span>
+            </a>
+
+            <nav class="top-nav-links" aria-label="主导航">
+                <details class="top-group" open>
+                    <summary class="top-group-title">主页</summary>
+                    <div class="top-dropdown">
+                        <button type="button" class="side-nav-link active" data-tab="home" onclick="switchTab('home', event)">导航页</button>
+                        <button type="button" class="side-nav-link" data-tab="message" onclick="switchTab('message', event)">留言板</button>
+                        <button type="button" class="side-nav-link" data-tab="discuss" onclick="switchTab('discuss', event)">讨论区</button>
+                        <button type="button" class="side-nav-link" data-tab="other" onclick="switchTab('other', event)">日历</button>
+                    </div>
+                </details>
+
+                <details class="top-group">
+                    <summary class="top-group-title">链接</summary>
+                    <div class="top-dropdown">
+                        <a href="https://github.com/ECM-xiaokong" target="_blank" rel="noopener noreferrer">GitHub</a>
+                        <button type="button" onclick="window.openAccessModal()">站长推荐</button>
+                    </div>
+                </details>
+
+                <details class="top-group">
+                    <summary class="top-group-title">本站</summary>
+                    <div class="top-dropdown">
+                        <button type="button" onclick="toggleSettings()">效果设置</button>
+                        <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer">站点地图</a>
+                    </div>
+                </details>
+            </nav>
+
+            <div class="top-actions">
+                <button class="auth-btn arrow-btn" id="accessButton" type="button" title="输入访问暗号"><span class="btn-label">🔑 暗号</span><span class="btn-arrow" aria-hidden="true"></span></button>
+                <button class="edit-mode-btn admin-only arrow-btn" id="editModeBtn" type="button" title="开启编辑模式" aria-pressed="false"><span class="btn-label">✏️ 编辑模式</span><span class="btn-arrow" aria-hidden="true"></span></button>
+                <button class="settings-btn arrow-btn" id="settingsBtn" onclick="toggleSettings()" title="效果设置" aria-label="效果设置" aria-controls="settingsPanel" aria-expanded="false"><span class="btn-label">⚙️</span><span class="btn-arrow" aria-hidden="true"></span></button>
             </div>
         </div>
-        <nav class="side-nav-links">
-            <details class="side-group" open>
-                <summary class="side-group-title">主页</summary>
-                <button type="button" class="side-nav-link active" data-tab="home" onclick="switchTab('home', event)">导航页</button>
-                <button type="button" class="side-nav-link" data-tab="message" onclick="switchTab('message', event)">留言板</button>
-                <button type="button" class="side-nav-link" data-tab="discuss" onclick="switchTab('discuss', event)">讨论区</button>
-                <button type="button" class="side-nav-link" data-tab="other" onclick="switchTab('other', event)">日历</button>
-            </details>
-
-            <details class="side-group" open>
-                <summary class="side-group-title">链接</summary>
-                <a href="https://github.com/ECM-xiaokong" target="_blank" rel="noopener noreferrer">GitHub</a>
-                <button type="button" onclick="window.openAccessModal()">站长推荐</button>
-            </details>
-
-            <details class="side-group" open>
-                <summary class="side-group-title">本站</summary>
-                <button type="button" onclick="toggleSettings()">效果设置</button>
-                <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer">站点地图</a>
-            </details>
-        </nav>
-        <div class="side-nav-footer">© 2026 晓空</div>
-    </aside>
+    </header>
 
     <main class="container">
         <!-- Hero 区域：展示头像、站点标题和个人简介 -->
@@ -217,6 +218,18 @@
 
         <!-- 导航页：展示外部链接和站点欢迎信息 -->
         <div id="home" class="tab-content active" role="tabpanel" aria-labelledby="tab-home">
+            <section class="glass-card stats-card" id="statsCard" aria-label="站点统计">
+                <h2 class="section-title">📊 站点统计</h2>
+                <div class="stats-grid">
+                    <div class="stat-item"><span class="stat-label">留言数</span><strong class="stat-value" id="statMessages">—</strong></div>
+                    <div class="stat-item"><span class="stat-label">分类</span><strong class="stat-value" id="statCategories">—</strong></div>
+                    <div class="stat-item"><span class="stat-label">链接</span><strong class="stat-value" id="statLinks">—</strong></div>
+                    <div class="stat-item"><span class="stat-label">留言字数</span><strong class="stat-value" id="statWords">—</strong></div>
+                    <div class="stat-item"><span class="stat-label">运行天数</span><strong class="stat-value" id="statDays">—</strong></div>
+                    <div class="stat-item"><span class="stat-label">最后活动</span><strong class="stat-value" id="statLastActivity">—</strong></div>
+                </div>
+            </section>
+
             <section class="glass-card">
                 <h2 class="section-title">🌟 欢迎来到我的小窝</h2>
                 <!-- 普通分类和链接均由 Supabase 数据库动态渲染，管理员登录后可编辑 -->
@@ -371,7 +384,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=20261201-9"></script>
+    <script src="script.js?v=20261201-10"></script>
 
 </body>
 </html>

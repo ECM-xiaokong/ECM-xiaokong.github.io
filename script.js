@@ -1174,12 +1174,17 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             renderCategoryLinks(categoryId, data);
+            window.__categoryLinksCache = window.__categoryLinksCache || {};
+            window.__categoryLinksCache[categoryId] = data || [];
             document.body.classList.toggle('is-admin', window.hasAdminAccess());
         }
 
         async function loadAllCategoryLinks() {
             ensureCategoryShells();
             await Promise.all(CATEGORIES.map((catId) => loadCategoryLinks(catId)));
+            document.dispatchEvent(new CustomEvent('categoryLinksLoaded', {
+                detail: window.__categoryLinksCache || {}
+            }));
         }
 
         ensureCategoryShells();
@@ -1698,6 +1703,53 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         setTrack(0, false);
+    })();
+
+    // 站点统计：留言数、分类数、链接数、字数、运行天数、最后活动
+    (function() {
+        const SITE_START_DATE = new Date('2026-08-19T00:00:00');
+        const els = {
+            messages: document.getElementById('statMessages'),
+            categories: document.getElementById('statCategories'),
+            links: document.getElementById('statLinks'),
+            words: document.getElementById('statWords'),
+            days: document.getElementById('statDays'),
+            last: document.getElementById('statLastActivity')
+        };
+        if (!els.messages) return;
+
+        function daysBetween(date) {
+            return Math.max(0, Math.floor((Date.now() - date.getTime()) / 86400000));
+        }
+
+        function render() {
+            const messages = window.__messagesCache || [];
+            const categoryLinks = window.__categoryLinksCache || {};
+            const categories = Object.keys(categoryLinks).filter((key) => (categoryLinks[key] || []).length > 0);
+            const linkCount = categories.reduce((sum, key) => sum + categoryLinks[key].length, 0);
+            const wordCount = messages.reduce((sum, msg) => sum + Array.from(msg.content || '').length, 0);
+
+            els.messages.textContent = String(messages.length);
+            els.categories.textContent = String(categories.length);
+            els.links.textContent = String(linkCount);
+            els.words.textContent = String(wordCount);
+            els.days.textContent = `${daysBetween(SITE_START_DATE)} 天`;
+
+            if (messages.length) {
+                const latest = messages.reduce((max, msg) => {
+                    const date = new Date(msg.created_at);
+                    return date > max ? date : max;
+                }, new Date(0));
+                const days = daysBetween(latest);
+                els.last.textContent = days === 0 ? '今天' : days === 1 ? '昨天' : `${days} 天前`;
+            } else {
+                els.last.textContent = '暂无';
+            }
+        }
+
+        document.addEventListener('messagesLoaded', render);
+        document.addEventListener('categoryLinksLoaded', render);
+        render();
     })();
 
     // 网站访问次数：每个浏览器会话只记一次，结果存 Supabase
