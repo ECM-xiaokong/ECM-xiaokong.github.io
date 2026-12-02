@@ -278,18 +278,64 @@ body::before {
 @media (max-width: 760px) {
     .top-nav-inner {
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 6px 10px;
         padding: 8px 12px;
+    }
+
+    .top-brand {
+        font-size: 0.95rem;
+    }
+
+    .top-brand-avatar {
+        width: 30px;
+        height: 30px;
     }
 
     .top-nav-links {
         order: 3;
         width: 100%;
         overflow-x: auto;
+        gap: 2px;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+    }
+
+    .top-nav-links::-webkit-scrollbar {
+        display: none;
+    }
+
+    .top-group {
+        flex: 0 0 auto;
+    }
+
+    .top-group-title {
+        padding: 7px 10px;
+        font-size: 0.82rem;
     }
 
     .top-actions {
         margin-left: auto;
+        gap: 6px;
+    }
+
+    .top-actions .auth-btn,
+    .top-actions .settings-btn,
+    .top-actions .edit-mode-btn {
+        height: 34px;
+        min-width: 34px;
+        font-size: 0.78rem;
+        padding: 0 9px;
+        border-radius: 17px;
+    }
+
+    /* 手机上拉菜单改为固定定位，避免超出屏幕右侧 */
+    .top-dropdown {
+        position: fixed;
+        top: auto;
+        left: 12px !important;
+        right: 12px;
+        min-width: 0;
+        width: auto;
     }
 }
 
@@ -1361,35 +1407,9 @@ body.is-access-granted .auth-logout {
         font-size: 0.85rem;
     }
 
-    .settings-btn {
-        width: 45px;
-        height: 45px;
-        font-size: 1.2rem;
-    }
-
-    .top-actions {
-        top: 15px;
-        right: 15px;
-        gap: 6px;
-    }
-
-    .auth-btn {
-        min-width: 45px;
-        height: 45px;
-        padding: 0 10px;
-        font-size: 0.8rem;
-    }
-
-    .settings-panel {
-        top: 70px;
-        right: 15px;
-        width: 240px;
-    }
-
     .container {
         padding: 0 12px;
     }
-
 }
 
 /* 讨论区懒加载占位提示 */
@@ -1921,4 +1941,143 @@ body.is-access-granted .auth-logout {
     transform: translateY(0) scale(0.98);
     box-shadow: inset 2px 2px 6px rgba(74, 158, 255, 0.22),
                 -1px -1px 4px rgba(255, 255, 255, 0.8);
+}
+
+/* ==================== 手机端统一适配 ==================== */
+@media (max-width: 640px) {
+    html {
+        font-size: 15px;
+    }
+
+    /* 内容区与卡片间距收紧 */
+    .container {
+        padding: 0 12px;
+    }
+
+    .hero {
+        padding: 30px 0 20px;
+    }
+
+    .hero .avatar {
+        width: 88px;
+        height: 88px;
+    }
+
+    .hero h1 {
+        font-size: 1.5rem;
+    }
+
+    .hero p {
+        font-size: 0.92rem;
+    }
+
+    .glass-card {
+        padding: 18px 16px;
+        border-radius: 16px;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+    }
+
+    /* 站点统计：小屏两列，超小屏两列保持紧凑 */
+    .stats-grid {
+        gap: 8px;
+    }
+
+    .stat-item {
+        padding: 12px 6px;
+    }
+
+    .stat-value {
+        font-size: 1.05rem;
+    }
+
+    /* 留言板输入与图片 */
+    .message-form input,
+    .message-form textarea {
+        padding: 12px 14px;
+        font-size: 16px;
+    }
+
+    .msg-image {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .message-item {
+        padding: 14px;
+    }
+
+    /* 设置面板：改为贴右边缘、宽度自适应，避免滑出屏幕 */
+    .settings-panel {
+        top: auto;
+        bottom: 12px;
+        right: 12px;
+        width: min(300px, calc(100vw - 24px));
+        transform: translateX(calc(100% + 20px));
+    }
+
+    .settings-panel.active {
+        transform: translateX(0);
+    }
+
+    /* 弹窗卡片留边，避免贴边溢出 */
+    .auth-card,
+    .confirm-card {
+        width: calc(100vw - 32px);
+        max-width: 100%;
+        padding: 22px 18px;
+    }
+
+    /* 右下角小工具：收起时更窄、展开时贴边 */
+    .widget-stack {
+        right: 10px;
+        bottom: 10px;
+        gap: 10px;
+        max-width: calc(100vw - 20px);
+    }
+
+    .floating-widget {
+        width: min(340px, calc(100vw - 20px));
+    }
+
+    .floating-widget.is-collapsed {
+        width: 150px;
+    }
+
+    .calendar-grid {
+        gap: 4px;
+    }
+
+    .calendar-day {
+        font-size: 0.8rem;
+    }
+
+    .calendar-header button {
+        padding: 6px 8px;
+        font-size: 0.78rem;
+    }
+
+    /* 页脚换行居中 */
+    .footer {
+        padding: 24px 12px;
+        font-size: 0.82rem;
+        line-height: 1.9;
+    }
+}
+
+/* 超小屏（<=360px）进一步收紧 */
+@media (max-width: 360px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .top-brand span {
+        display: none;
+    }
+
+    .top-actions .auth-btn .btn-label {
+        font-size: 0.72rem;
+    }
 }
